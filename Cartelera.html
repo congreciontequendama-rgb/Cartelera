@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cartelera Congregación — [Nombre de la congregación]</title>
+  <meta name="color-scheme" content="light dark" />
+  <!--
+  CARTELERA DIGITAL DE CONGREGACIÓN
+  ---------------------------------
+  Cómo usar:
+  1) Guarda este archivo como "cartelera.html".
+  2) Crea una carpeta "/docs" junto al HTML y sube allí los PDF/imagenes (listas, anuncios, fichas, etc.).
+  3) Edita lo que está entre [corchetes] y los textos/enlaces dentro de cada sección.
+  4) Publica:
+     - Opción A: súbelo a un hosting sencillo (p. ej., GitHub Pages, Netlify Drop o similar) y comparte la URL.
+     - Opción B: en Google Sites usa Insertar → Incorporar → URL (apunta a la URL publicada del HTML).
+  Accesibilidad:
+  - Botones A− / A+ para ajustar tamaño.
+  - Botón "Alto contraste".
+  - Navegación por botones grandes y secciones con <details> accesibles.
+  - Estilos de impresión (para pegar en cartelera física).
+  -->
+  <style>
+    :root{
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#475569;
+      --accent:#0ea5e9; /* azul */
+      --border:#e2e8f0;
+      --shadow:0 10px 20px rgba(0,0,0,.06);
+      --radius:16px;
+      --base:18px; /* tamaño base accesible */
+    }
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg:#0b1220;
+        --card:#0f172a;
+        --text:#e5e7eb;
+        --muted:#94a3b8;
+        --border:#1f2a44;
+        --shadow:0 10px 20px rgba(0,0,0,.4);
+      }
+    }
+    html{font-size:var(--base)}
+    body{margin:0;background:var(--bg);color:var(--text);
+      font-family: system-ui,-apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+      line-height:1.5}
+    .header{position:sticky;top:0;background:linear-gradient(180deg,rgba(255,255,255,.85),transparent),var(--bg);
+      backdrop-filter: blur(8px); border-bottom:1px solid var(--border); z-index:5}
+    .container{max-width: 980px; margin: 0 auto; padding: 1rem}
+    h1{font-size: clamp(1.5rem, 2vw + 1rem, 2.2rem); margin: .2rem 0 .5rem}
+    .grid{display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin:1rem 0}
+    .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow: var(--shadow); padding:1rem}
+    .btn{display:flex; align-items:center; justify-content:center; gap:.6rem; padding:1rem; border-radius:12px;
+      border:1px solid var(--border); background:var(--card); text-decoration:none; color:var(--text); font-weight:600; box-shadow: var(--shadow)}
+    .btn:focus, .btn:hover{outline:3px solid color-mix(in oklab, var(--accent) 40%, white); outline-offset:2px}
+    .icon{font-size:1.4rem}
+    .section-title{display:flex; align-items:center; gap:.6rem; margin:1rem 0 .5rem}
+    .badge{display:inline-block; font-size:.8rem; background:color-mix(in oklab, var(--accent) 15%, white); color:var(--text);
+      padding:.2rem .5rem; border-radius:999px; border:1px solid var(--border)}
+    table{width:100%; border-collapse: collapse}
+    th,td{border:1px solid var(--border); padding:.6rem; text-align:left}
+    th{background: color-mix(in oklab, var(--accent) 15%, white)}
+    details{border:1px solid var(--border); border-radius:12px; background:var(--card); padding:.7rem; margin:.6rem 0; box-shadow:var(--shadow)}
+    summary{cursor:pointer; font-weight:700; list-style:none}
+    summary::-webkit-details-marker{display:none}
+    footer{margin:2rem 0 3rem; font-size:.9rem; color:var(--muted)}
+    .topbar{display:flex; gap:.5rem; align-items:center; justify-content:space-between; flex-wrap:wrap}
+    .controls{display:flex; gap:.5rem}
+    .small{font-size:.9rem; color:var(--muted)}
+    .kbd{border:1px solid var(--border); border-bottom-width:3px; padding:.1rem .4rem; border-radius:6px; font-weight:700; font-size:.9rem; background:var(--card)}
+    /* Oculta elementos de navegación al imprimir */
+    @media print{
+      .header,.controls,.btn-grid,.nav{display:none !important}
+      body{background:white}
+      .card{box-shadow:none; border-color:#ccc}
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container topbar">
+      <div>
+        <h1>Cartelera Congregación <span class="badge">[Nombre de la congregación]</span></h1>
+        <div class="small">Actualizada: <span id="updated">[dd/mm/aaaa]</span></div>
+      </div>
+      <div class="controls" aria-label="Controles de accesibilidad">
+        <button class="kbd" id="smaller" aria-label="Disminuir tamaño de texto">A−</button>
+        <button class="kbd" id="bigger" aria-label="Aumentar tamaño de texto">A+</button>
+        <button class="kbd" id="contrast" aria-pressed="false" aria-label="Alternar alto contraste">Alto contraste</button>
+        <a class="kbd" href="#inicio" aria-label="Volver al inicio">Inicio</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="inicio">
+    <!-- Navegación principal por botones grandes -->
+    <div class="grid btn-grid" role="navigation" aria-label="Secciones principales">
+      <a class="btn" href="#vida-ministerio"><span class="icon">📖</span> Vida y Ministerio</a>
+      <a class="btn" href="#asignaciones-discursos"><span class="icon">🎤</span> Asignaciones y Discursos</a>
+      <a class="btn" href="#predicacion"><span class="icon">🙋</span> Predicación</a>
+      <a class="btn" href="#aseo"><span class="icon">🧹</span> Aseo y Mantenimiento</a>
+      <a class="btn" href="#anuncios"><span class="icon">📌</span> Anuncios de la Sucursal</a>
+    </div>
+
+    <!-- Vida y Ministerio -->
+    <section id="vida-ministerio" class="card">
+      <div class="section-title"><span class="icon">📖</span><h2>Vida y Ministerio</h2></div>
+      <p>Descarga la lista mensual de asignaciones:</p>
+      <ul>
+        <li><a href="docs/vida-ministerio-septiembre.pdf">Lista de septiembre (PDF)</a></li>
+        <!-- Reemplaza el enlace cada mes. También puedes subir una imagen JPG/PNG. -->
+      </ul>
+    </section>
+
+    <!-- Asignaciones y Discursos -->
+    <section id="asignaciones-discursos" class="card">
+      <div class="section-title"><span class="icon">🎤</span><h2>Asignaciones y Discursos</h2></div>
+      <details open>
+        <summary>Presidente fin de semana y Lectores de Atalaya — <span class="badge">Responsable: Juan David Reyes</span></summary>
+        <p><a href="docs/presidente-lectores.pdf">Ver lista (PDF)</a></p>
+      </details>
+      <details>
+        <summary>Discursos públicos — <span class="badge">Responsable: Miguel Castro</span></summary>
+        <p><a href="docs/discursos-publicos.pdf">Ver programación (PDF)</a></p>
+      </details>
+      <details>
+        <summary>Plataforma, Micrófonos y Acomodadores — <span class="badge">Responsable: Santiago Marín</span></summary>
+        <p><a href="docs/plataforma-mics-acomodadores.pdf">Ver lista (PDF)</a></p>
+      </details>
+    </section>
+
+    <!-- Predicación -->
+    <section id="predicacion" class="card">
+      <div class="section-title"><span class="icon">🙋</span><h2>Predicación</h2></div>
+      <p class="small">Programación mensual con lugares (dirección), capitanes y territorios — <strong>Responsable: Juan David Reyes</strong></p>
+      <table aria-label="Programación de predicación">
+        <thead>
+          <tr><th>Fecha</th><th>Hora</th><th>Lugar (dirección)</th><th>Capitán</th><th>Territorio</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Sab 06</td><td>9:00</td><td>Parque Central (Cra 1 # 2-34)</td><td>Cap. Ana</td><td>23</td></tr>
+          <tr><td>Dom 07</td><td>9:00</td><td>Plaza Santa Fe (Cll 19 # 7-50)</td><td>Cap. Carlos</td><td>41</td></tr>
+          <!-- Añade más filas según tu programación -->
+        </tbody>
+      </table>
+      <p><a href="docs/predicacion-mensual.pdf">Descargar programación completa (PDF)</a></p>
+    </section>
+
+    <!-- Aseo y Mantenimiento -->
+    <section id="aseo" class="card">
+      <div class="section-title"><span class="icon">🧹</span><h2>Aseo y Mantenimiento</h2></div>
+      <ul>
+        <li><strong>Capitán permanente:</strong> Johan Medina</li>
+        <li><strong>Auxiliar:</strong> Hermindo Loaiza</li>
+        <li><strong>Coordinador de mantenimiento:</strong> Carlos Valencia</li>
+        <li><strong>Cartelera (física y digital):</strong> César &amp; Dayhana</li>
+      </ul>
+      <details>
+        <summary>Grupo del mes — Santa Fe</summary>
+        <p class="small">Si no puede quedarse, delegue en su auxiliar o en un varón del grupo.</p>
+        <ul class="small">
+          <li>Carlos Valencia</li><li>Alex Leal</li><li>Ana Delcy Basilio</li><li>Berselio Buitrago</li>
+          <li>Marleny Buitrago</li><li>Martha Leal</li><li>Brunis Martínez</li><li>Juan Camilo Osorio</li>
+          <li>Gloria Ramírez</li><li>Walter Requena</li><li>Yolanda Tobar</li><li>Rubén Triana</li>
+          <li>Nicolás Zapata</li><li>Martha Paez</li><li>Norberto Paez</li><li>Mónica Valencia</li>
+          <li>Salomé Valencia</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Fichas de aseo (descargar)</summary>
+        <ul>
+          <li><a href="docs/ficha-aseo-banos.pdf">Baños</a></li>
+          <li><a href="docs/ficha-aseo-pisos.pdf">Pisos</a></li>
+          <li><a href="docs/ficha-aseo-sillas-muebles.pdf">Sillas y muebles</a></li>
+        </ul>
+      </details>
+      <details>
+        <summary>Materiales y reportes</summary>
+        <p class="small">Si falta algún elemento, informar a Carlos Valencia para coordinar con el comité de mantenimiento.</p>
+      </details>
+    </section>
+
+    <!-- Anuncios de la Sucursal -->
+    <section id="anuncios" class="card">
+      <div class="section-title"><span class="icon">📌</span><h2>Anuncios de la Sucursal</h2></div>
+      <ul>
+        <li><a href="docs/anuncio-2025-09-carta.pdf">Carta septiembre 2025 (PDF)</a></li>
+        <!-- Agrega más enlaces según las cartas vigentes -->
+      </ul>
+    </section>
+
+    <footer class="container">
+      <p>“Que todo se haga de manera apropiada y con orden.” — 1 Corintios 14:40</p>
+      <p class="small">Para actualizar esta cartelera: reemplace los archivos en la carpeta <code>/docs</code> y edite este HTML en las secciones correspondientes. Responsable de contenido: César &amp; Dayhana. Última edición por: [Tu nombre].</p>
+    </footer>
+  </main>
+
+  <script>
+    /* Accesibilidad: tamaño de texto y alto contraste */
+    (function(){
+      const get = k => localStorage.getItem(k);
+      const set = (k,v) => localStorage.setItem(k,v);
+      const root = document.documentElement;
+      const smaller = document.getElementById('smaller');
+      const bigger = document.getElementById('bigger');
+      const contrast = document.getElementById('contrast');
+
+      let size = parseInt(get('fontSize') || 18,10);
+      function applySize(){ root.style.setProperty('--base', size + 'px'); }
+      applySize();
+
+      smaller.addEventListener('click', ()=>{ size = Math.max(14, size-1); set('fontSize', size); applySize(); });
+      bigger.addEventListener('click', ()=>{ size = Math.min(22, size+1); set('fontSize', size); applySize(); });
+
+      function toggleContrast(){
+        const on = get('contrast') === '1';
+        if(on){ set('contrast','0'); contrast.setAttribute('aria-pressed','false'); root.style.filter=''; }
+        else { set('contrast','1'); contrast.setAttribute('aria-pressed','true'); root.style.filter='contrast(1.2) saturate(1.1)'; }
+      }
+      if(get('contrast')==='1'){ root.style.filter='contrast(1.2) saturate(1.1)'; contrast.setAttribute('aria-pressed','true'); }
+      contrast.addEventListener('click', toggleContrast);
+
+      // Marca fecha de actualización si no está definida
+      const upd = document.getElementById('updated');
+      if(upd && upd.textContent.includes('[')){
+        const d = new Date();
+        const pad = n => String(n).padStart(2,'0');
+        upd.textContent = pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
+      }
+    })();
+  </script>
+</body>
+</html>
